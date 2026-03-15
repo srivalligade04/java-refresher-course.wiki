@@ -74,5 +74,5 @@ mvn compile exec:java
 
 ---
 
-*Made with ❤️ by Srivalli — FutureFrameServices*
+*Made by Srivalli — FutureFrameServices*
 
