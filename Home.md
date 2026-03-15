@@ -1,6 +1,4 @@
 # ☕ Java Refresher Course — Wiki
-<img width="240" height="202" alt="image" src="https://github.com/user-attachments/assets/c7a3341e-6c99-45eb-adea-ef355642c1d5" />
-
 
 > **Package:** `com.futureframeservices.javaRefresherCourse`  
 > **Author:** Srivalli | **GitHub:** [@srivalligade04](https://github.com/srivalligade04)  
