@@ -74,5 +74,5 @@ mvn compile exec:java
 
 ---
 
-* Made with ❤️ by [srivalligade04](https://github.com/srivalligade04) - Futureframeservices*
+* Made with ❤️ by [srivalligade04](https://github.com/srivalligade04)*
 
