@@ -202,5 +202,4 @@ git push
 
 ---
 
-*← [Cheat Sheet](Cheat-Sheet) | [Home →](Home)*
 
