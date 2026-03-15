@@ -27,7 +27,7 @@ Inspired by the **in28minutes / Udemy** teaching style — concise, practical, c
 | **[Module-05-Multithreading](Module-05-Multithreading)** | Threads, Executors, Atomic, synchronized |
 | **[Module-06-Java8-Features](Module-06-Java8-Features)** | Lambdas, Streams, Optional, Collectors |
 | **[Module-07-Design-Patterns](Module-07-Design-Patterns)** | Singleton, Factory, Builder, Observer, Strategy |
-| **[Interview-QnA-Master](Interview-Q&A-Master)** | 100+ Q&A across all topics |
+| **[Interview-Q&A-Master](Interview-Q&A-Master)** | 100+ Q&A across all topics |
 | **[Cheat-Sheet](Cheat-Sheet)** | Quick reference card |
 | **[How-To-Run](How-To-Run)** | Setup & run instructions |
 
