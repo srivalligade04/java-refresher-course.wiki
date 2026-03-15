@@ -216,4 +216,3 @@ byte b = (byte) big;    // 44 — overflow wraps around!
 
 ---
 
-*← [Home](Home) | [Module 02 — OOP →](Module-02-OOP)*
