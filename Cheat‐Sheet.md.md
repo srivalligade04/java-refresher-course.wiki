@@ -246,6 +246,4 @@ for (int i = 0; i < k; i++) sum += arr[i]; max = sum;
 for (int i = k; i < arr.length; i++) { sum += arr[i] - arr[i-k]; max = Math.max(max,sum); }
 ```
 
----
 
-*← [Interview Q&A Master](Interview-QnA-Master) | [How to Run →](How-To-Run)*
