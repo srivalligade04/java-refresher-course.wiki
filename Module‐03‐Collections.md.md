@@ -281,4 +281,3 @@ Map<K,V> map      = new ConcurrentHashMap<>();                         // best f
 
 ---
 
-*← [Module 02 — OOP](Module-02-OOP) | [Module 04 — Exceptions →](Module-04-Exceptions)*
