@@ -368,4 +368,3 @@ cart.checkout(999.00);
 
 ---
 
-*← [Module 06 — Java 8 Features](Module-06-Java8-Features) | [Interview Q&A Master →](Interview-QnA-Master)*
