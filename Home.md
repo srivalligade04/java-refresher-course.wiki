@@ -11,8 +11,6 @@
 This wiki is the **complete study guide** for the Java Refresher Course.  
 It covers everything you need to go from rusty → **interview-ready in 4 hours**.
 
-Inspired by the **in28minutes / Udemy** teaching style — concise, practical, code-first.
-
 ---
 
 ## 🗺️ Wiki Navigation
