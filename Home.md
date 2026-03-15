@@ -44,7 +44,7 @@ Inspired by the **in28minutes / Udemy** teaching style — concise, practical, c
 | 2:20 – 2:50 | Module 05 | Threads — race conditions, ExecutorService |
 | 2:50 – 3:20 | Module 06 | Java 8 — Streams & Lambdas |
 | 3:20 – 3:40 | Module 07 | Design Patterns — Singleton, Builder |
-| 3:40 – 4:00 | 🏆 Review | [Interview Q&A Master](Interview-QnA-Master) |
+| 3:40 – 4:00 | 🏆 Review | [Interview Q&A Master](Interview-Q&A-Master) |
 
 ---
 
