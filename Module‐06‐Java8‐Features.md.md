@@ -349,5 +349,3 @@ int product = Stream.of(1,2,3,4,5).reduce(1, (a,b) -> a*b);     // 120
 > A container that may or may not hold a value. Forces callers to handle the "no value" case explicitly, making null handling safer and more expressive. Designed for **return types** — not for fields or method parameters.
 
 ---
-
-*← [Module 05 — Multithreading](Module-05-Multithreading) | [Module 07 — Design Patterns →](Module-07-Design-Patterns)*
