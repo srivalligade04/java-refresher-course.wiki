@@ -298,4 +298,3 @@ class Dog extends Animal {
 
 ---
 
-*← [Module 01 — Java Basics](Module-01-Java-Basics) | [Module 03 — Collections →](Module-03-Collections)*
