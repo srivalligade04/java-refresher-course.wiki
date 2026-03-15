@@ -1,284 +1,255 @@
-# 📘 Module 03 — Collections Framework
+# 📘 Module 04 — Exceptions & I/O
 
-> **Package:** `com.futureframeservices.javaRefresherCourse.collections`  
-> **File:** `Module03_Collections.java`  
-> **Time:** ~45 minutes
+> **Package:** `com.futureframeservices.javaRefresherCourse.exceptions`  
+> **File:** `Module04_Exceptions.java`  
+> **Time:** ~20 minutes
 
 ---
 
 ## 📋 Topics Covered
 
-- [Collections Hierarchy](#collections-hierarchy)
-- [List — ArrayList & LinkedList](#1-list)
-- [Set — HashSet, LinkedHashSet, TreeSet](#2-set)
-- [Map — HashMap, LinkedHashMap, TreeMap](#3-map)
-- [Queue & Deque](#4-queue--deque)
-- [Sorting & Comparator](#5-sorting--comparator)
-- [HashMap Internals 🔥](#-hashmap-internals--top-interview-topic)
+- [Exception Hierarchy](#exception-hierarchy)
+- [Checked vs Unchecked](#checked-vs-unchecked)
+- [try-catch-finally](#try-catch-finally)
+- [try-with-resources](#try-with-resources)
+- [Custom Exceptions](#custom-exceptions)
+- [Exception Chaining](#exception-chaining)
+- [Best Practices](#best-practices)
 - [Interview Q&A](#-interview-qa)
 
 ---
 
-## Collections Hierarchy
+## Exception Hierarchy
 
 ```
-                    Iterable<E>
-                        │
-                  Collection<E>
-           ┌────────────┼─────────────┐
-         List<E>      Set<E>        Queue<E>
-           │            │               │
-      ArrayList      HashSet        PriorityQueue
-      LinkedList  LinkedHashSet     ArrayDeque
-      Vector         TreeSet
-
-                   Map<K,V>  (separate hierarchy)
-            ┌──────────┼──────────┐
-         HashMap    TreeMap  LinkedHashMap
-         Hashtable  ConcurrentHashMap
-```
-
----
-
-## 1. List
-
-### ArrayList vs LinkedList
-
-| Operation | ArrayList | LinkedList |
-|-----------|-----------|------------|
-| Backed by | Dynamic array | Doubly linked list |
-| `get(i)` | O(1) ✅ | O(n) ❌ |
-| `add(end)` | O(1) amortized | O(1) |
-| `add(middle)` | O(n) | O(1) ✅ |
-| `remove(middle)` | O(n) | O(1) ✅ |
-| Memory | Less | More (node overhead) |
-| Use when | Frequent reads | Frequent insert/delete |
-
-> 🔑 **Use ArrayList in 90% of cases.** Only switch to LinkedList when you have many insertions/deletions at head or middle.
-
-```java
-List<String> list = new ArrayList<>();
-list.add("Spring Boot");
-list.add("Docker");
-list.add(0, "Java");            // insert at index 0
-list.remove("Docker");          // remove by value (first occurrence)
-list.remove(0);                 // remove by index
-list.get(0);                    // O(1) random access
-list.size();
-list.contains("Java");
-list.indexOf("Java");
-list.set(0, "Kotlin");          // replace
-
-Collections.sort(list);
-Collections.reverse(list);
-Collections.shuffle(list);
-
-list.subList(0, 2);             // [0, 2) view
-list.removeIf(s -> s.length() > 5);  // safe removal during iteration
-
-// Immutable list (Java 9+)
-List<String> immutable = List.of("a", "b", "c");
+             Throwable
+            /          \
+         Error        Exception
+         (JVM)       /          \
+                 Checked       Unchecked
+                 (must handle) (RuntimeException)
+                    │               │
+             IOException      NullPointerException
+             SQLException     ArrayIndexOutOfBounds
+             FileNotFound     ClassCastException
+             ParseException   IllegalArgumentException
+                              IllegalStateException
+                              NumberFormatException
+                              StackOverflowError ←(Error, don't catch)
 ```
 
 ---
 
-## 2. Set
+## Checked vs Unchecked
 
-```java
-// HashSet — O(1) ops, NO order guaranteed
-Set<String> hashSet = new HashSet<>();
-
-// LinkedHashSet — preserves INSERTION order
-Set<String> linkedSet = new LinkedHashSet<>();
-
-// TreeSet — SORTED order, O(log n)
-Set<String> treeSet = new TreeSet<>();
-
-// Set operations
-Set<Integer> a = new HashSet<>(Arrays.asList(1, 2, 3, 4, 5));
-Set<Integer> b = new HashSet<>(Arrays.asList(4, 5, 6, 7, 8));
-
-Set<Integer> union        = new HashSet<>(a); union.addAll(b);        // {1,2,3,4,5,6,7,8}
-Set<Integer> intersection = new HashSet<>(a); intersection.retainAll(b); // {4,5}
-Set<Integer> difference   = new HashSet<>(a); difference.removeAll(b);   // {1,2,3}
-```
+| | Checked | Unchecked |
+|---|---|---|
+| Extends | `Exception` | `RuntimeException` |
+| Must handle? | ✅ Yes (compile error if not) | ❌ Optional |
+| Represents | **External failures** | **Programming bugs** |
+| Examples | `IOException`, `SQLException` | `NPE`, `ArrayIndexOutOfBounds` |
+| In method sig | Must declare with `throws` | No declaration needed |
 
 ---
 
-## 3. Map
-
-### Core Operations
+## try-catch-finally
 
 ```java
-Map<String, Integer> scores = new HashMap<>();
+try {
+    // Code that might throw
+    int result = 10 / 0;
 
-// Put & Get
-scores.put("Alice", 92);
-scores.get("Alice");                    // 92
-scores.getOrDefault("Frank", 0);       // 0 — safe get
+} catch (ArithmeticException e) {
+    // Handle specific exception FIRST
+    System.out.println("Math error: " + e.getMessage());
 
-// Check
-scores.containsKey("Alice");           // true
-scores.containsValue(92);              // true
+} catch (Exception e) {
+    // Broader catch LAST
+    e.printStackTrace();
 
-// Remove
-scores.remove("Alice");
-scores.remove("Alice", 92);            // remove only if value matches
-
-// Advanced
-scores.putIfAbsent("Bob", 85);         // won't overwrite existing
-scores.merge("Alice", 5, Integer::sum); // Alice = 92 + 5 = 97
-scores.computeIfAbsent("newKey", k -> computeDefault(k));
-
-// Iterate
-scores.forEach((k, v) -> System.out.println(k + "=" + v));
-for (Map.Entry<String, Integer> e : scores.entrySet()) {
-    System.out.println(e.getKey() + " → " + e.getValue());
+} finally {
+    // ALWAYS runs — even if exception thrown, or return called
+    // Use for: close connections, release resources, cleanup
+    System.out.println("Cleanup happens here");
 }
 
-scores.keySet();    // Set of keys
-scores.values();    // Collection of values
-scores.entrySet();  // Set of key-value pairs
+// Multi-catch (Java 7+) — for unrelated exceptions with same handler
+try {
+    riskyMethod();
+} catch (IOException | SQLException e) {
+    log.error("Data error", e);
+}
 ```
 
-### HashMap vs TreeMap vs LinkedHashMap
-
-| | HashMap | TreeMap | LinkedHashMap |
-|---|---|---|---|
-| Order | ❌ No order | ✅ Sorted by key | ✅ Insertion order |
-| Performance | O(1) avg | O(log n) | O(1) |
-| null keys | 1 allowed | ❌ No | 1 allowed |
-| Use when | Fast lookup | Sorted iteration | Ordered iteration |
+> ⚠️ **finally always runs** — even if `return` is called in try or catch!  
+> Exception: `System.exit()` or JVM crash.
 
 ---
 
-## 🔥 HashMap Internals — Top Interview Topic
+## try-with-resources
 
-```
-put("Alice", 92):
-  1. hashCode("Alice") → hash → bucket index = hash % capacity
-  2. If bucket empty    → store new Entry
-  3. If bucket occupied → check equals():
-       - equals() true  → UPDATE value
-       - equals() false → ADD to chain (collision!)
-
-Java 8+: Chain > 8 entries → convert to Red-Black Tree (O(log n) worst case)
-```
-
-**Key facts:**
-- Default capacity: **16**
-- Load factor: **0.75** (rehash when 75% full)
-- Rehash: doubles capacity, recomputes all bucket positions
-- `hashCode()` + `equals()` contract — **must override together!**
+> Auto-closes any `AutoCloseable` resource. No need for explicit `finally`. **(Java 7+)**
 
 ```java
-// ⚠️ What breaks HashMap — equals without hashCode
-class Person {
-    String name;
-    @Override public boolean equals(Object o) {
-        return name.equals(((Person)o).name);
+// OLD WAY — verbose, error-prone
+FileReader fr = null;
+try {
+    fr = new FileReader("file.txt");
+    // use fr
+} catch (IOException e) {
+    e.printStackTrace();
+} finally {
+    if (fr != null) {
+        try { fr.close(); } catch (IOException e) { }
     }
-    // hashCode NOT overridden → uses Object.hashCode() = memory address
 }
 
-Person p1 = new Person("Alice");
-Person p2 = new Person("Alice");
+// ✅ NEW WAY — try-with-resources (auto-close)
+try (FileReader fr = new FileReader("file.txt");
+     BufferedReader br = new BufferedReader(fr)) {
 
-p1.equals(p2)                   // true (our equals)
-Map<Person,String> map = new HashMap<>();
-map.put(p1, "Engineer");
-map.get(p2)                     // null! p2 hashes to different bucket!
+    String line;
+    while ((line = br.readLine()) != null) {
+        System.out.println(line);
+    }
+
+} catch (IOException e) {
+    e.printStackTrace();
+}
+// fr and br closed automatically in reverse order
+
+// Works with any AutoCloseable — including custom classes
+class DBConnection implements AutoCloseable {
+    public void close() { System.out.println("Connection closed"); }
+}
+try (DBConnection conn = new DBConnection()) {
+    conn.query("SELECT ...");
+} // auto-closed!
 ```
 
 ---
 
-## 4. Queue & Deque
+## Custom Exceptions
 
 ```java
-// PriorityQueue — Min-Heap by default
-PriorityQueue<Integer> minPQ = new PriorityQueue<>();
-minPQ.offer(5); minPQ.offer(1); minPQ.offer(3);
-minPQ.peek();   // 1 — view min without removing
-minPQ.poll();   // 1 — remove and return min
+// 1. Checked custom exception — extends Exception
+public class InsufficientFundsException extends Exception {
+    private final double amount;
 
-// Max-Heap
-PriorityQueue<Integer> maxPQ = new PriorityQueue<>(Comparator.reverseOrder());
+    public InsufficientFundsException(double amount) {
+        super("Insufficient funds. Need: $" + amount);
+        this.amount = amount;
+    }
 
-// Custom PriorityQueue
-PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
+    public double getAmount() { return amount; }
+}
 
-// ArrayDeque — as Queue (FIFO)
-Deque<String> queue = new ArrayDeque<>();
-queue.offer("Task1"); queue.offer("Task2");
-queue.poll();    // "Task1" — FIFO
+// 2. Unchecked custom exception — extends RuntimeException
+public class ValidationException extends RuntimeException {
+    private final String field;
 
-// ArrayDeque — as Stack (LIFO)  ← faster than java.util.Stack!
-Deque<String> stack = new ArrayDeque<>();
-stack.push("A"); stack.push("B"); stack.push("C");
-stack.pop();     // "C" — LIFO
+    public ValidationException(String field, String message) {
+        super("Validation failed for '" + field + "': " + message);
+        this.field = field;
+    }
 
-// Queue method pairs (null-safe vs exception-throwing)
-// offer() vs add()    — both add, offer returns false, add throws
-// poll()  vs remove() — both remove, poll returns null, remove throws
-// peek()  vs element()— both view, peek returns null, element throws
+    public String getField() { return field; }
+}
+
+// Usage
+public void withdraw(double amount) throws InsufficientFundsException {
+    if (amount > balance) throw new InsufficientFundsException(amount);
+    balance -= amount;
+}
+
+public void validateAge(int age) {
+    if (age < 0 || age > 150)
+        throw new ValidationException("age", age + " is not a valid age");
+}
 ```
 
 ---
 
-## 5. Sorting & Comparator
+## Exception Chaining
 
 ```java
-// Natural order (implements Comparable)
-List<String> names = Arrays.asList("Charlie","Alice","Bob");
-Collections.sort(names);              // [Alice, Bob, Charlie]
+// Preserve the original cause when wrapping exceptions
+public User loadUser(Long id) {
+    try {
+        return userDao.findById(id);         // throws SQLException
+    } catch (SQLException dbEx) {
+        // ✅ Chain original exception — preserve stack trace
+        throw new ServiceException("Failed to load user id=" + id, dbEx);
+    }
+}
 
-// Comparator lambda
-names.sort(Comparator.reverseOrder());                      // [Charlie, Bob, Alice]
-names.sort(Comparator.comparingInt(String::length));        // by length
-names.sort(Comparator.comparingInt(String::length)
-           .thenComparing(Comparator.naturalOrder()));       // multi-level
+// Access the chain
+try {
+    loadUser(42L);
+} catch (ServiceException e) {
+    System.out.println("Service error: " + e.getMessage());
+    System.out.println("Root cause:    " + e.getCause().getMessage());
+    e.printStackTrace(); // prints full chain
+}
+```
 
-// Custom objects
-List<Employee> employees = new ArrayList<>();
-employees.sort(Comparator.comparing(Employee::getDepartment)
-                          .thenComparingDouble(Employee::getSalary)
-                          .reversed());
+---
 
-// Comparable vs Comparator
-// Comparable → "natural order" defined inside the class (compareTo)
-// Comparator → "custom order" defined outside (compare, or lambda)
+## Best Practices
+
+```java
+// ✅ DO: Catch specific exceptions
+} catch (FileNotFoundException e) { ... }
+
+// ❌ DON'T: Catch Exception or Throwable (too broad — hides bugs)
+} catch (Exception e) { ... }
+
+// ✅ DO: Always include the exception in log
+} catch (IOException e) {
+    logger.error("Failed to read file: {}", filename, e);  // ← e at end!
+}
+
+// ❌ DON'T: Log only message — you lose stack trace!
+} catch (IOException e) {
+    logger.error("Failed: " + e.getMessage()); // ← missing stack trace!
+}
+
+// ❌ DON'T: Swallow exceptions silently
+} catch (Exception e) { }  // ← worst practice ever!
+
+// ✅ DO: Use try-with-resources for AutoCloseable
+try (Connection conn = getConnection()) { ... }
+
+// ❌ DON'T: Use exceptions for flow control
+try {
+    return list.get(index); // don't use exceptions as if-else!
+} catch (IndexOutOfBoundsException e) { return null; }
+// DO: if (index < list.size()) return list.get(index);
 ```
 
 ---
 
 ## ❓ Interview Q&A
 
-**Q: How does HashMap work internally?**
-> `put(key, value)` → `hashCode(key)` → bucket index. Collision → chained list. Java 8: chain > 8 → Red-Black Tree. Rehash at 75% capacity.
+**Q: What is the difference between `throw` and `throws`?**
+> - `throw` — actually **throws** an exception (in method body): `throw new IllegalArgumentException("bad")`
+> - `throws` — **declares** that method might throw (in signature): `public void read() throws IOException`
 
-**Q: What happens if two objects have the same hashCode?**
-> **Collision** — both go into the same bucket (linked list). `equals()` is used to find the correct one. Performance degrades but still correct.
+**Q: Can we have `try` without `catch`?**
+> Yes — `try { } finally { }` is valid. Good for cleanup without needing to catch.
 
-**Q: Why must you override `hashCode()` when you override `equals()`?**
-> Contract: if `a.equals(b)` then `a.hashCode() == b.hashCode()`. If you break this, HashMap cannot find your object — it looks in the wrong bucket.
+**Q: What happens if exception is thrown inside `finally`?**
+> The `finally` exception **overrides** the original exception — original is lost! This is a common bug. Always protect finally blocks.
 
-**Q: What is the difference between `fail-fast` and `fail-safe` iterators?**
-> **Fail-fast** (ArrayList, HashMap): throws `ConcurrentModificationException` if modified during iteration.  
-> **Fail-safe** (CopyOnWriteArrayList, ConcurrentHashMap): works on a snapshot, no exception.
+**Q: What is `Error` vs `Exception`?**
+> - `Error` — JVM-level failures: `OutOfMemoryError`, `StackOverflowError`. **Don't catch these** — your app can't recover.
+> - `Exception` — application-level issues. You should handle these.
 
-**Q: How do you make a Collection thread-safe?**
-```java
-List<String> safe = Collections.synchronizedList(new ArrayList<>());  // coarse lock
-List<String> cow  = new CopyOnWriteArrayList<>();                      // best for read-heavy
-Map<K,V> map      = new ConcurrentHashMap<>();                         // best for maps
-```
+**Q: Can we catch multiple exceptions in one catch block?**
+> Yes — multi-catch (Java 7+): `catch (IOException | SQLException e)`. The variable is implicitly `final`.
 
-**Q: ArrayList initial capacity and growth factor?**
-> Initial capacity: **10**. Growth: **×1.5** (newCapacity = oldCapacity + oldCapacity/2).
-
-**Q: What is the time complexity of HashMap operations?**
-> Average: O(1) for get, put, remove. Worst case (all collisions): O(n). Java 8 TreeNode: O(log n) worst case.
+**Q: What is exception chaining and why is it important?**
+> Wrapping a low-level exception in a higher-level one while preserving the original via the `cause` parameter. Critical for debugging — you see the full root cause in stack traces.
 
 ---
 
-*← [Module 02 — OOP](Module-02-OOP) | [Module 04 — Exceptions →](Module-04-Exceptions)*
