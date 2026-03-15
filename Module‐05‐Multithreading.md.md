@@ -294,4 +294,3 @@ try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
 
 ---
 
-*← [Module 04 — Exceptions](Module-04-Exceptions) | [Module 06 — Java 8 Features →](Module-06-Java8-Features)*
