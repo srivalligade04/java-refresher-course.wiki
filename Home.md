@@ -42,7 +42,7 @@ It covers everything you need to go from rusty → **interview-ready in 4 hours*
 | 2:20 – 2:50 | Module 05 | Threads — race conditions, ExecutorService |
 | 2:50 – 3:20 | Module 06 | Java 8 — Streams & Lambdas |
 | 3:20 – 3:40 | Module 07 | Design Patterns — Singleton, Builder |
-| 3:40 – 4:00 | 🏆 Review | [Interview Q&A Master](Interview-Q&A-Master) |
+| 3:40 – 4:00 | 🏆 Review | https://github.com/srivalligade04/java-refresher-course/wiki/Interview%E2%80%90Q&A%E2%80%90Master.md |
 
 ---
 
